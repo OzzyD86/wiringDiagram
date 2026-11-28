@@ -736,6 +736,33 @@ def _marker_angle(edge):
 		return 270
 	return 0
 
+def _clip_segment(p0, p1, bbox):
+	"""Clip segment p0->p1 to bbox (Liang-Barsky). Returns (q0, q1), or
+	None if the segment lies entirely outside the box."""
+	x0, y0 = p0
+	x1, y1 = p1
+	dx = x1 - x0
+	dy = y1 - y0
+	t0, t1 = 0.0, 1.0
+	for p, q in ((-dx, x0 - bbox[0]), (dx, bbox[2] - x0),
+				(-dy, y0 - bbox[1]), (dy, bbox[3] - y0)):
+		if (p == 0):
+			if (q < 0):
+				return None
+		else:
+			r = q / p
+			if (p < 0):
+				if (r > t1):
+					return None
+				if (r > t0):
+					t0 = r
+			else:
+				if (r < t0):
+					return None
+				if (r < t1):
+					t1 = r
+	return ((x0 + t0 * dx, y0 + t0 * dy), (x0 + t1 * dx, y0 + t1 * dy))
+
 def _device_display_name(d, key):
 	p = d.getDevice(key)
 	if (p is not None and hasattr(p, "name")):
@@ -903,14 +930,19 @@ def _close_all_exploded():
 def _draw_wire_path(cv, pts, bbox):
 	"""Draw one wire path. pts is [(point, outside_label)]: a point with a label
 	is an endpoint outside the group, so the wire is stubbed at the group's edge
-	with a "to <label>" marker there. Unlabelled points are drawn in full.
+	with a "to <label>" marker there. Unlabelled points are drawn clipped to
+	the group's box, with no marker, so a wire whose ends are both inside
+	the group is simply cut at the edge where it wanders out and reappears
+	where it comes back in.
 	Stubs leave the edge at right angles (dominant axis); markers on a
 	vertical edge are rotated to read along it."""
 	for a in range(len(pts) - 1):
 		p0, l0 = pts[a]
 		p1, l1 = pts[a + 1]
 		if (l0 is None and l1 is None):
-			cv.create_line(p0, p1, fill="black", tags=("_wire",))
+			seg = _clip_segment(p0, p1, bbox)
+			if (seg is not None):
+				cv.create_line(seg[0], seg[1], fill="black", tags=("_wire",))
 		elif (l0 is None and l1 is not None):
 			# Leaving the group: stub at the edge, marker just inside it
 			ex = _bbox_exit(p0, p1, bbox)
@@ -937,10 +969,11 @@ def _draw_wire_path(cv, pts, bbox):
 		# else: both ends outside the group, nothing visible on this leg
 
 def _draw_exploded_wires(cv, d, gid, devs, wps, connpos, bbox):
-	"""Wires touching the group: whole where both ends are members, stubbed
-	with a "to <label>" marker where a wire leaves the group. Wires with
-	neither end in the group are only drawn when the through-wires
-	setting is on: entering stub, inside segments, leaving stub."""
+	"""Wires touching the group: clipped to the group's edge where both ends
+	are members and the wire wanders out, stubbed with a "to <label>" marker
+	where a wire leaves the group. Wires with neither end in the group are
+	only drawn when the through-wires setting is on: entering stub, inside
+	segments, leaving stub."""
 	for k, i in d.conns.items():
 		a_dev, a_conn = i[0]
 		b_dev, b_conn = i[1]
@@ -977,14 +1010,20 @@ def _draw_exploded_wires(cv, d, gid, devs, wps, connpos, bbox):
 			# No point inside the group at all: nothing to draw
 			continue
 		pts = []
-		for n in range(len(raw)):
-			p, inside = raw[n]
-			if (inside):
-				pts.append((p, None))
-			elif (n < first_in):
-				pts.append((p, label_a))
-			else:
-				pts.append((p, label_b))
+		if (a_in and b_in):
+			# Both ends inside: no labels anywhere, so the wire is
+			# drawn clipped to the box rather than stubbed at the
+			# first outside waypoint.
+			pts = [(p, None) for p, _inside in raw]
+		else:
+			for n in range(len(raw)):
+				p, inside = raw[n]
+				if (inside):
+					pts.append((p, None))
+				elif (n < first_in):
+					pts.append((p, label_a))
+				else:
+					pts.append((p, label_b))
 		_draw_wire_path(cv, pts, bbox)
 
 def _redraw_exploded_tab(gid):
