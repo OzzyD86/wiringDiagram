@@ -24,9 +24,10 @@ class wdCore():
 		f = diagramStructure(file)
 		
 		f.build()
-		if (f.check_version() < self.check_current_version()):
+		v = f.check_version() 
+		if (v < self.check_current_version()):
 			print("Update needed")
-			f.update_version(f.check_version(), self.check_current_version())
+			f.update_version(v, self.check_current_version())
 
 		self.dia.clear()
 		self.load(f)
@@ -109,8 +110,8 @@ class wdCore():
 			# Delete its connectors
 			# Delete any wires relating to it
 
-		del self.dia.dev[obj]
-		self.struct.set_changed()
+			del self.dia.dev[obj]
+			self.struct.set_changed()
 	
 	def addConnector(self, obj, cName, proto = None, dir = "auto"):
 		self.struct.cur.execute("insert into conns (dName, cName, direction, proto) values(?, ?, ?, ?)", (obj, cName, dir, proto))
@@ -162,13 +163,13 @@ class wdCore():
 		return True
 		
 	def updateWaypoint(self,wid,loc):
-		
+		o = None
 		for i,j in self.dia.wp.items():
 			if (i == wid):
 				#print(obj, j["name"], i)
 				o = i
 				
-		if (o not in self.dia.wp):
+		if (o is None or o not in self.dia.wp):
 			return False
 			
 		d = self.dia.wp[o]
