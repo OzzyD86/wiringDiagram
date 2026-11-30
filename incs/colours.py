@@ -14,6 +14,9 @@ def colourDirection(d, hx=False):
 		return "#" + hex(c[0])[2:].zfill(2) + hex(c[1])[2:].zfill(2) + hex(c[2])[2:].zfill(2)
 	return c
 	
+def colourConv(r,g, b):
+		return "#" + hex(r)[2:].zfill(2) + hex(g)[2:].zfill(2) + hex(b)[2:].zfill(2)
+	
 class Colours():
 	def __init__(self, initialColours = {}):
 		self.colours = {}

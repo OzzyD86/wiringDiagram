@@ -455,7 +455,7 @@ class diagram():
 						"colour" : tc,
 						"angle" : ro,
 						"font": i18n["font_small"],
-						"anchor": ["centre", "centre"],
+						"anchor": an,
 						"tags": ["_conn", "c:"+p.machName+"."+fc],
 					})
 				ct += 1
@@ -492,11 +492,11 @@ class diagram():
 			ob_list.append({
 				"type": "text",
 				"coords": (dms[0],dms[1]),
-				"text": p,
+				"text": p.name,
 				"colour" : (0,0,0),
 				"angle" : 0,
 				"font": i18n["font_large"],
-				"anchor": ["centre", "centre"],
+				"anchor": "center",
 				"tags": ["mn:"+p.machName, "_dev"],
 			})
 			return [outmap, ob_list]

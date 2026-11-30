@@ -694,9 +694,30 @@ class wdTk(wdTkCore):
 		for i in d.listDevices():
 			if (i in d.locs):
 				#raise Exception(self.conf.policy["objMk"].get())
-				aa = self.op_config.fetch(self.conf.policy["objMk"].get(), "objMk", "builtin")["func"](self.canvas, d.getDevice(i), d.locs[i], connector_names = self.conn_labelling.get())
-				#aa = d.objMk(self.canvas, d.getDevice(i), d.locs[i], connector_names = self.conn_labelling.get())
-				d.getDevice(i).drwConnPos = aa
+				if (d.getDevice(i) is not None):
+					oo, obj_l = self.op_config.fetch(self.conf.policy["objMk"].get(), "objMk", "builtin")["func"](None, d.getDevice(i), d.locs[i], connector_names = self.conn_labelling.get())
+
+					for j in obj_l:
+						if (j['type'] == "rectangle"):
+							obj = self.canvas.create_rectangle(
+								*j['coords'],
+								outline= "#{:02X}{:02X}{:02X}".format(*j['colour_outer'])
+							)
+						elif(j['type'] == "text"):
+							obj = self.canvas.create_text(*j['coords'],text=j['text'], font= j['font'],
+								angle=j['angle'], anchor = j['anchor'])
+							#otx = dr.create_text(lf+to[0],tp+to[1],text=fc,font=i18n["font_small"],angle=ro,anchor=an, fill=tc)
+						else:
+							obj = None
+							print (j)
+					
+					if (obj is not None):
+						for k in j['tags']:
+							self.canvas.addtag_withtag(k, obj)
+							
+					#aa = d.objMk(self.canvas, d.getDevice(i), d.locs[i], connector_names = self.conn_labelling.get())
+					#setattr(d.getDevice(i), "drwConnPos", oo)
+					d.getDevice(i).drwConnPos = oo
 
 		self.canvas.delete("_wire")
 		for k,i in d.conns.items():
