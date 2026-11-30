@@ -711,9 +711,10 @@ class wdTk(wdTkCore):
 							obj = None
 							print (j)
 					
-					if (obj is not None):
-						for k in j['tags']:
-							self.canvas.addtag_withtag(k, obj)
+						if (obj is not None):
+							print(j['tags'])
+							for k in j['tags']:
+								self.canvas.addtag_withtag(k, obj)
 							
 					#aa = d.objMk(self.canvas, d.getDevice(i), d.locs[i], connector_names = self.conn_labelling.get())
 					#setattr(d.getDevice(i), "drwConnPos", oo)
