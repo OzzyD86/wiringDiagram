@@ -422,13 +422,23 @@ class diagram():
 				else:
 					c = colourDirection(p.connectors[fc]["direction"], a==2)
 				
-				if (highlight_connected):
-					if (fc in p.connectors and p.connectors[fc]["connected"] is not None):
-						tc = "#FF0000"
+				if (a == 3):
+					if (highlight_connected):
+						if (fc in p.connectors and p.connectors[fc]["connected"] is not None):
+							tc = (255,0,0)
+						else:
+							tc = (0,0,0)
+					else:
+						tc = (0,0,0)
+				else:
+					if (highlight_connected):
+						if (fc in p.connectors and p.connectors[fc]["connected"] is not None):
+							tc = "#FF0000"
+						else:
+							tc = "#000000"
 					else:
 						tc = "#000000"
-				else:
-					tc = "#000000"
+					
 				if (a==1):
 					dr.rectangle((lf-2.5+offset[0], tp-2.5+offset[1], lf + 2.5+offset[0], tp+2.5+offset[1]), outline=c)
 				elif (a==2):

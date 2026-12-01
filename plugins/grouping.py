@@ -4,6 +4,7 @@ from incs.conf.dataWrapper import dataWrapper
 from tkinter.messagebox import askquestion
 import tkinter.ttk as ttk
 from tkinter import DISABLED
+import tkinter as Tk
 
 class grouping():
 	def checkInit(self, erm, **kwargs):
@@ -261,10 +262,7 @@ def redrawPNG(img, offset=(0,0)):
 		l.text(
 			(x,y), text=gpNames[i], fill=c[grp_level[i]], font = f)
 		l.rectangle((j[0]-offset[0],j[1]-offset[1],j[2]-offset[0],j[3]-offset[1]), outline=c[grp_level[i]])
-		#op = kwargs["canvas"].create_rectangle(j[0], j[1], j[2], j[3], width=5, outline="yellow")
-		#kwargs["canvas"].addtag_withtag("_group", op)
-		#kwargs["canvas"].addtag_withtag("gid:"+str(i), op)
-		#kwargs["canvas"].lower(op)
+	
 	return img
 
 def makeBBox(scope, old_scans = []):
@@ -313,13 +311,18 @@ def makeBBox(scope, old_scans = []):
 			
 	return ret
 	
-def redrawCanvas(self, **kwargs):
+def redrawCore(self, **kwargs):
+	core = []
+	core.append({"type": "clear",
+		"nature": "_group"
+	})
+	
 	self.canvas.delete("_group")
 	c = {
-		0: "yellow",
-		1: "green",
-		2: "blue",
-		3: "red"
+		0: (255,255,0),
+		1: (0,255,0),
+		2: (0,0,255),
+		3: (255, 0,0)
 	}
 	gps = {}
 	grp_level = {}
@@ -381,15 +384,34 @@ def redrawCanvas(self, **kwargs):
 		
 	for i,j in gps.items():
 		if (j[0] is not None):
-			op = kwargs["canvas"].create_rectangle(j[0], j[1], j[2], j[3], width=5, outline=c[grp_level[i]])
-			kwargs["canvas"].addtag_withtag("_group", op)
-			kwargs["canvas"].addtag_withtag("gid:"+str(i), op)
-			kwargs["canvas"].lower(op)
+			core.append({
+				"type": "rectangle",
+				"width":4,
+				"coords": (j[0], j[1], j[2], j[3]),
+				"colour_outer" : c[grp_level[i]],
+				"colour_inner": None,
+				"tags": ["_group", "gid:"+str(i)],
+			})
+			core.append({
+				"type": "text",
+				"coords": (j[0],j[1]),
+				"text": gpNames[i],
+				"colour" : c[grp_level[i]],
+				"angle" : 0,
+				"font": ('Arial', 12),
+				"anchor": Tk.NW,
+				"tags": ["_group", "gid:"+str(i)],
+			})
+			#op = kwargs["canvas"].create_rectangle(j[0], j[1], j[2], j[3], width=5, outline=c[grp_level[i]])
+			#kwargs["canvas"].addtag_withtag("_group", op)
+			#kwargs["canvas"].addtag_withtag("gid:"+str(i), op)
+			#kwargs["canvas"].lower(op)
 			
-			r = kwargs["canvas"].create_text(j[0],j[1],text=gpNames[i],font=('Arial',12),anchor="nw", fill=c[grp_level[i]])
-			kwargs["canvas"].addtag_withtag("_group", r)
-			kwargs["canvas"].addtag_withtag("gid:" + str(i), r)
-			kwargs["canvas"].lower(r)
+			#r = kwargs["canvas"].create_text(j[0],j[1],text=gpNames[i],font=('Arial',12),anchor="nw", fill=c[grp_level[i]])
+			#kwargs["canvas"].addtag_withtag("_group", r)
+			#kwargs["canvas"].addtag_withtag("gid:" + str(i), r)
+			#kwargs["canvas"].lower(r)
+	return core
 	
 def devAddWin(s, **kwargs):
 	return { "Name" : "Group",
@@ -580,7 +602,8 @@ MANIFEST = {
 		"onWaypointClick": [owc],
 		"onUnknownClick": [checkGroupClick],
 		"onUnknownDrag": [checkGroupDrag],
-		"onCanvasRedraw": [redrawCanvas],
+		#"onCanvasRedraw": [redrawCanvas],
+		"onCoreRedraw": [redrawCore],
 		
 		"onWaypointAddDialog" : [devAddWin],
 		"onWaypointAddComplete" : [waypointAddComplete],

@@ -674,6 +674,7 @@ class wdTk(wdTkCore):
 			kwargs['o']["values"]=list(ii)
 	
 	def redraw(self):
+		dr_list = []
 		d = self.core.dia
 		q = d.bbox()
 		q2 = []
@@ -685,39 +686,18 @@ class wdTk(wdTkCore):
 				a = 10
 			q2.append((i * self.sc.get()) + a)
 		
-		#q2 = [q2[1], q2[0], q2[3], q2[2]]
 		a = d.buildWaypointLists()
-		#print(a)
+
 		olines = {}
 		self.canvas.delete("_dev")
 		self.canvas.delete("_conn")
 		for i in d.listDevices():
 			if (i in d.locs):
-				#raise Exception(self.conf.policy["objMk"].get())
+
 				if (d.getDevice(i) is not None):
 					oo, obj_l = self.op_config.fetch(self.conf.policy["objMk"].get(), "objMk", "builtin")["func"](None, d.getDevice(i), d.locs[i], connector_names = self.conn_labelling.get())
 
-					for j in obj_l:
-						if (j['type'] == "rectangle"):
-							obj = self.canvas.create_rectangle(
-								*j['coords'],
-								outline= "#{:02X}{:02X}{:02X}".format(*j['colour_outer'])
-							)
-						elif(j['type'] == "text"):
-							obj = self.canvas.create_text(*j['coords'],text=j['text'], font= j['font'],
-								angle=j['angle'], anchor = j['anchor'])
-							#otx = dr.create_text(lf+to[0],tp+to[1],text=fc,font=i18n["font_small"],angle=ro,anchor=an, fill=tc)
-						else:
-							obj = None
-							print (j)
-					
-						if (obj is not None):
-							print(j['tags'])
-							for k in j['tags']:
-								self.canvas.addtag_withtag(k, obj)
-							
-					#aa = d.objMk(self.canvas, d.getDevice(i), d.locs[i], connector_names = self.conn_labelling.get())
-					#setattr(d.getDevice(i), "drwConnPos", oo)
+					dr_list += obj_l
 					d.getDevice(i).drwConnPos = oo
 
 		self.canvas.delete("_wire")
@@ -754,17 +734,24 @@ class wdTk(wdTkCore):
 				if (self.waypointing.get()):
 					if (len(cs) > 1):
 						#print(cs)
-						r = self.canvas.create_line(st,n[0:2], fill="black")
-						for h in ["_wire", "BEGIN", "wid:" + str(k), st]:
-							self.canvas.addtag_withtag(h, r)
+						dr_list.append({
+							"type": "line",
+							"coords": (*st, *n[0:2]),
+							"colour" : (0,0,0),
+							"width" : 1,
+							"tags": ["_wire", "BEGIN", "wid:" + str(k), st],
+						})
 
-						r = self.canvas.create_line(n[-2:] ,fn, fill="black")
-						for h in ["_wire", "END", "wid:" + str(k), st]:
-							self.canvas.addtag_withtag(h,r)
-							
+						dr_list.append({
+							"type": "line",
+							"coords": (*n[-2:] , *fn),
+							"colour" : (0,0,0),
+							"width" : 1,
+							"tags": ["_wire", "END", "wid:" + str(k), st],
+						})
+
 						for m in range(len(cs)-1):
 							q = (cs[m], cs[m+1])
-							#print(q)
 							if ((cs[m], cs[m+1]) in olines):
 								olines[cs[m], cs[m+1]] += 1
 							elif ((cs[m+1], cs[m]) in olines):
@@ -774,9 +761,13 @@ class wdTk(wdTkCore):
 					else:
 						
 						if (len(n) == 0):
-							r = self.canvas.create_line(st,n,fn, fill="black")
-							for h in ["_wire", "wid:" + str(k), "straight_line"]:
-								self.canvas.addtag_withtag(h, r)
+							dr_list.append({
+								"type": "line",
+								"coords": (*st, *n, *fn),
+								"colour" : (0,0,0),
+								"width" : 1,
+								"tags": ["_wire", "wid:" + str(k), "straight_line"],
+							})
 								
 						else:
 							o = 0
@@ -793,36 +784,102 @@ class wdTk(wdTkCore):
 								nn.append(t)
 							o=0
 							for i in nn:
+						
+								if (o == 0):
+									can = ["BEGIN"]
+								elif (o == len(nn)-1):
+									can = ["END"]
+								else:
+									can = []
 								#s = self.canvas.create_text(250,150,text=n)
 								#return
-								r = self.canvas.create_line(st,i, fill="black")
-								if (o == 0):
-									self.canvas.addtag_withtag("BEGIN", r)
+								dr_list.append({
+									"type": "line",
+									"coords": (*st, *i),
+									"colour" : (0,0,0),
+									"width" : 1,
+									"tags": ["_wire", "bendy_line", cs, "wid:" + str(k)] + can,
+								})
+
+								#r = self.canvas.create_line(st,i, fill="black")
+								#if (o == 0):
+								#	self.canvas.addtag_withtag("BEGIN", r)
 								o+= 1
 								st = i
-								for h in ["_wire", "bendy_line", cs, "wid:" + str(k)]:
-									self.canvas.addtag_withtag(h, r)
 
-							self.canvas.addtag_withtag("END", r)	# Is this unindented for a reason?
 				else:
-					r = self.canvas.create_line(st,fn, fill="black")
-					self.canvas.addtag_withtag("_wire", r)
+					dr_list.append({
+						"type": "line",
+						"coords": (*st, *fn),
+						"colour" : (0,0,0),
+						"width" : 1,
+						"tags": ["_wire"],
+					})
+
 			
 		if (self.waypointing.get()):
 			for m,n in olines.items():
-				pass
-				r = self.canvas.create_line(d.wp[m[0]]["loc"], d.wp[m[1]]["loc"], width=n, fill="black")
-				for i in ["_wire", "wp_bridge", "br:"+str(m[0])+":"+str(m[1]), st]:
-					self.canvas.addtag_withtag(i, r)
-		
+
+				dr_list.append({
+					"type": "line",
+					"coords": (*d.wp[m[0]]["loc"], *d.wp[m[1]]["loc"]),
+					"colour" : (0,0,0),
+					"width" : n,
+					"tags": ["_wire", "wp_bridge", "br:"+str(m[0])+":"+str(m[1]), st],
+				})
+				
 		self.canvas.delete("_wp")
 		if (self.wp_labels.get()):
 			for i,j in d.wp.items():
-				r = self.canvas.create_text(j["loc"][0],j["loc"][1],text=j["name"],font=('Arial',4))
-				for q in ["_wp", "wn:" + str(i), j]:
-					self.canvas.addtag_withtag(q, r)
+					dr_list.append({
+						"type": "text",
+						"coords": (j["loc"][0],j["loc"][1]),
+						"text": j['name'],
+						"colour" : (0,0,0),
+						"angle" : 0,
+						"font": ('Arial', 8),
+						"anchor": Tk.E,
+						"tags": ["_wp", "wn:" + str(i), j],
+					})
 
 		self.cueEvts("onCanvasRedraw", canvas=self.canvas)
+		c = self.cueEvts("onCoreRedraw")
+		for i in c:
+			dr_list += i
+		
+		for j in dr_list:
+			if ("width" not in j):
+				j['width'] = 1
+				
+			if (j['type'] == "rectangle"):
+				obj = self.canvas.create_rectangle(
+					*j['coords'],
+					outline= "#{:02X}{:02X}{:02X}".format(*j['colour_outer'])
+				)
+			elif(j['type'] == "text"):
+				if ("colour" not in j):
+					j['colour'] = (0,0,0)
+					
+				#print(j['colour'])
+				#print("#{:02X}{:02X}{:02X}".format(*j['colour']))
+				obj = self.canvas.create_text(*j['coords'],text=j['text'], font= j['font'], fill="#{:02X}{:02X}{:02X}".format(*j['colour']),
+					angle=j['angle'], anchor = j['anchor'])
+				#otx = dr.create_text(lf+to[0],tp+to[1],text=fc,font=i18n["font_small"],angle=ro,anchor=an, fill=tc)
+			elif(j['type'] == "line"):
+				if ("colour" not in j):
+					j['colour'] = (0,0,0)
+				obj = self.canvas.create_line(*j['coords'], fill="#{:02X}{:02X}{:02X}".format(*j['colour']), width=j['width'])
+			elif(j['type'] == "clear"):
+				self.canvas.delete(j['nature'])
+			else:
+				obj = None
+				print (j)
+		
+			if (obj is not None):
+				if ("tags" in j):
+					for k in j['tags']:
+						self.canvas.addtag_withtag(k, obj)
+					
 		self.canvas.scale("all", 0,0, self.sc.get(), self.sc.get())
 		self.canvas.config(scrollregion=(q2))
 		
