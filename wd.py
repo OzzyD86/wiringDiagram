@@ -28,14 +28,14 @@ import incs.conf
 def report_callback_exception(self, exc, val, tb):
 	d = Tk.Toplevel()
 	text_box = Tk.Text(d, wrap=Tk.WORD, width=80, height=10)
-	text_box.insert("0.0", str(traceback.extract_stack()) + "\n" + str(val))
+	text_box.insert("0.0", "".join(traceback.format_exception(exc, val, tb)))
 	text_box.grid(row=0, column=0, rowspan=3, padx=10, pady=10, sticky="nsew")
 	d.rowconfigure(0, weight=1)
 	d.columnconfigure(0, weight=1)
 	#d.go()
 
 #sys.stderr = open("tkinter_error_log.txt", "w")
-#tkinter.Tk.report_callback_exception = report_callback_exception
+Tk.Tk.report_callback_exception = report_callback_exception
 
 class version(Tk.Toplevel):
 	def __init__(self, master, version=(1,0,0,0), a = [], *args, **kwargs):
