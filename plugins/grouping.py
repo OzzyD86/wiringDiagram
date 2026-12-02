@@ -693,6 +693,14 @@ def _draw_subgroup_boxes(cv, gid, levels, _seen=None):
 		# deeper subgroups still get theirs.
 		_draw_subgroup_boxes(cv, subgid, levels, _seen)
 
+_VIRTUAL_BORDER = 15
+
+def _virtual_bbox(bbox):
+	"""The group's box grown by _VIRTUAL_BORDER on every side: stubs and
+	markers run against this, so markers sit outside the drawn box."""
+	return (bbox[0] - _VIRTUAL_BORDER, bbox[1] - _VIRTUAL_BORDER,
+			bbox[2] + _VIRTUAL_BORDER, bbox[3] + _VIRTUAL_BORDER)
+
 def _bbox_exit(p0, p1, bbox):
 	"""Point where the wire leaves bbox, snapped to the dominant axis,
 	plus which edge it leaves through. p0 must be inside it.
@@ -729,11 +737,7 @@ def _marker_pos(edge, inside, dist=12):
 	return (inside[0] + dx * s, inside[1] + dy * s)
 
 def _marker_angle(edge):
-	"""Text rotation for a marker on an edge: read along a vertical edge."""
-	if (edge == "right"):
-		return 90
-	if (edge == "left"):
-		return 270
+	"""Text rotation for a marker: labels are always horizontal."""
 	return 0
 
 def _clip_segment(p0, p1, bbox):
@@ -934,8 +938,9 @@ def _draw_wire_path(cv, pts, bbox):
 	the group's box, with no marker, so a wire whose ends are both inside
 	the group is simply cut at the edge where it wanders out and reappears
 	where it comes back in.
-	Stubs leave the edge at right angles (dominant axis); markers on a
-	vertical edge are rotated to read along it."""
+	Stubs leave the edge at right angles (dominant axis) and run to a
+	virtual border outside the box; markers sit just outside the drawn
+	box, always horizontal."""
 	for a in range(len(pts) - 1):
 		p0, l0 = pts[a]
 		p1, l1 = pts[a + 1]
@@ -945,7 +950,7 @@ def _draw_wire_path(cv, pts, bbox):
 				cv.create_line(seg[0], seg[1], fill="black", tags=("_wire",))
 		elif (l0 is None and l1 is not None):
 			# Leaving the group: stub at the edge, marker just inside it
-			ex = _bbox_exit(p0, p1, bbox)
+			ex = _bbox_exit(p0, p1, _virtual_bbox(bbox))
 			if (ex is not None):
 				pt, edge = ex
 				cv.create_line(p0, pt, fill="black", tags=("_wire", "_stub"))
@@ -957,7 +962,7 @@ def _draw_wire_path(cv, pts, bbox):
 			return
 		elif (l0 is not None and l1 is None):
 			# Entering the group: stub from the edge, marker just inside it
-			en = _bbox_exit(p1, p0, bbox)
+			en = _bbox_exit(p1, p0, _virtual_bbox(bbox))
 			if (en is not None):
 				pt, edge = en
 				cv.create_line(pt, p1, fill="black", tags=("_wire", "_stub"))
@@ -1110,7 +1115,8 @@ def _redraw_exploded_tab(gid):
 		cv.config(scrollregion=(0, 0, vw, vh))
 	else:
 		cv.scale("all", 0, 0, sc, sc)
-		cv.config(scrollregion=((bbox[0] * sc) - 10, (bbox[1] * sc) - 10, (bbox[2] * sc) + 10, (bbox[3] * sc) + 10))
+		vb = _virtual_bbox(bbox)
+		cv.config(scrollregion=((vb[0] * sc) - 10, (vb[1] * sc) - 10, (vb[2] * sc) + 10, (vb[3] * sc) + 10))
 	e["size"] = (vw, vh)
 
 def redrawExplodedTabs(self, **kwargs):
