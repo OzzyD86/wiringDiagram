@@ -672,176 +672,10 @@ class wdTk(wdTkCore):
 		else:
 			kwargs['o']["state"]='readonly'
 			kwargs['o']["values"]=list(ii)
-	
+			
 	def redraw(self):
-		dr_list = []
-		d = self.core.dia
-		q = d.bbox()
-		q2 = []
-		t= 0
-		for i in q:
-			if (t in [0, 1]):
-				a = -10
-			else:
-				a = 10
-			q2.append((i * self.sc.get()) + a)
+		dr_list, q2 = self.core.dia.buildCore(local = self)
 		
-		a = d.buildWaypointLists()
-
-		olines = {}
-		self.canvas.delete("_dev")
-		self.canvas.delete("_conn")
-		for i in d.listDevices():
-			if (i in d.locs):
-
-				if (d.getDevice(i) is not None):
-					oo, obj_l = self.op_config.fetch(self.conf.policy["objMk"].get(), "objMk", "builtin")["func"](None, d.getDevice(i), d.locs[i], connector_names = self.conn_labelling.get())
-
-					dr_list += obj_l
-					d.getDevice(i).drwConnPos = oo
-
-		self.canvas.delete("_wire")
-		for k,i in d.conns.items():
-			p =0
-			pin = None
-			pout = None
-			if (d.getDevice(i[0][0]) is not None):
-				pin = d.getDevice(i[0][0]).connectors[i[0][1]]["direction"]
-			else:
-				p+=1
-			
-			if (d.getDevice(i[1][0]) is not None):
-				pout = d.getDevice(i[1][0]).connectors[i[1][1]]["direction"]
-			else:
-				p+=1
-			
-			if (pin == pout):
-				if (pin is not None):
-					print("Plugged " + str(pin) + " into " + str(pout) + " with", i)
-		
-			if (p == 0):
-				n = []
-				cs = []
-				st = d.getDevice(i[0][0]).drwConnPos[i[0][1]]
-				fn =  d.getDevice(i[1][0]).drwConnPos[i[1][1]]
-				if (k in d.cwps):
-					for l in d.cwps[k]:
-						#print(l)
-						if (l["wpid"] in d.wp):
-							n += d.wp[l["wpid"]]["loc"]
-							cs.append(l["wpid"])
-			
-				if (self.waypointing.get()):
-					if (len(cs) > 1):
-						#print(cs)
-						dr_list.append({
-							"type": "line",
-							"coords": (*st, *n[0:2]),
-							"colour" : (0,0,0),
-							"width" : 1,
-							"tags": ["_wire", "BEGIN", "wid:" + str(k), st],
-						})
-
-						dr_list.append({
-							"type": "line",
-							"coords": (*n[-2:] , *fn),
-							"colour" : (0,0,0),
-							"width" : 1,
-							"tags": ["_wire", "END", "wid:" + str(k), st],
-						})
-
-						for m in range(len(cs)-1):
-							q = (cs[m], cs[m+1])
-							if ((cs[m], cs[m+1]) in olines):
-								olines[cs[m], cs[m+1]] += 1
-							elif ((cs[m+1], cs[m]) in olines):
-								olines[cs[m+1], cs[m]] += 1
-							else:
-								olines[cs[m], cs[m+1]] = 1
-					else:
-						
-						if (len(n) == 0):
-							dr_list.append({
-								"type": "line",
-								"coords": (*st, *n, *fn),
-								"colour" : (0,0,0),
-								"width" : 1,
-								"tags": ["_wire", "wid:" + str(k), "straight_line"],
-							})
-								
-						else:
-							o = 0
-							nn = []
-							t = []
-							n.append(fn)
-							for i in n:
-								t.append(i)
-								o+=1
-								if ((o%2)==0):
-									nn.append(tuple(t))
-									t= []
-							if (len(t) > 0):
-								nn.append(t)
-							o=0
-							for i in nn:
-						
-								if (o == 0):
-									can = ["BEGIN"]
-								elif (o == len(nn)-1):
-									can = ["END"]
-								else:
-									can = []
-								#s = self.canvas.create_text(250,150,text=n)
-								#return
-								dr_list.append({
-									"type": "line",
-									"coords": (*st, *i),
-									"colour" : (0,0,0),
-									"width" : 1,
-									"tags": ["_wire", "bendy_line", cs, "wid:" + str(k)] + can,
-								})
-
-								#r = self.canvas.create_line(st,i, fill="black")
-								#if (o == 0):
-								#	self.canvas.addtag_withtag("BEGIN", r)
-								o+= 1
-								st = i
-
-				else:
-					dr_list.append({
-						"type": "line",
-						"coords": (*st, *fn),
-						"colour" : (0,0,0),
-						"width" : 1,
-						"tags": ["_wire"],
-					})
-
-			
-		if (self.waypointing.get()):
-			for m,n in olines.items():
-
-				dr_list.append({
-					"type": "line",
-					"coords": (*d.wp[m[0]]["loc"], *d.wp[m[1]]["loc"]),
-					"colour" : (0,0,0),
-					"width" : n,
-					"tags": ["_wire", "wp_bridge", "br:"+str(m[0])+":"+str(m[1]), st],
-				})
-				
-		self.canvas.delete("_wp")
-		if (self.wp_labels.get()):
-			for i,j in d.wp.items():
-					dr_list.append({
-						"type": "text",
-						"coords": (j["loc"][0],j["loc"][1]),
-						"text": j['name'],
-						"colour" : (0,0,0),
-						"angle" : 0,
-						"font": ('Arial', 8),
-						"anchor": Tk.E,
-						"tags": ["_wp", "wn:" + str(i), j],
-					})
-
 		self.cueEvts("onCanvasRedraw", canvas=self.canvas)
 		c = self.cueEvts("onCoreRedraw")
 		for i in c:
@@ -859,9 +693,7 @@ class wdTk(wdTkCore):
 			elif(j['type'] == "text"):
 				if ("colour" not in j):
 					j['colour'] = (0,0,0)
-					
-				#print(j['colour'])
-				#print("#{:02X}{:02X}{:02X}".format(*j['colour']))
+	
 				obj = self.canvas.create_text(*j['coords'],text=j['text'], font= j['font'], fill="#{:02X}{:02X}{:02X}".format(*j['colour']),
 					angle=j['angle'], anchor = j['anchor'])
 				#otx = dr.create_text(lf+to[0],tp+to[1],text=fc,font=i18n["font_small"],angle=ro,anchor=an, fill=tc)
@@ -870,6 +702,7 @@ class wdTk(wdTkCore):
 					j['colour'] = (0,0,0)
 				obj = self.canvas.create_line(*j['coords'], fill="#{:02X}{:02X}{:02X}".format(*j['colour']), width=j['width'])
 			elif(j['type'] == "clear"):
+				obj = None
 				self.canvas.delete(j['nature'])
 			else:
 				obj = None
@@ -889,5 +722,5 @@ class wdTk(wdTkCore):
 		file = Tk.filedialog.asksaveasfile(filetypes = files, defaultextension = files)
 		
 		if (file is not None):
-			self.core.dia.exportPng(ancs = self.cueEvts("onExportPNG", False)).save(file.name)
+			self.core.dia.exportPng(ancs = self.cueEvts("onExportPNG", False), local = self).save(file.name)
 		
