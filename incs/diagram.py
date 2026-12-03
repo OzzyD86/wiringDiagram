@@ -522,8 +522,7 @@ class diagram():
 
 		d = self
 		q = d.bbox()
-		t= 0
-		for i in q:
+		for t, i in enumerate(q):
 			if (t in [0, 1]):
 				a = -10
 			else:
