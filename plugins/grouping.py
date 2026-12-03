@@ -329,7 +329,7 @@ def redrawCore(self, **kwargs):
 	grp_chk = []
 	gpNames = {}
 	if (main.core.struct is None):
-		return
+		return core
 		
 	for i in main.core.struct.cur.execute("select * from `group`").fetchall():
 		gpNames[i[0]] = i[1]

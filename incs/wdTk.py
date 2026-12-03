@@ -714,7 +714,7 @@ class wdTk(wdTkCore):
 						self.canvas.addtag_withtag(k, obj)
 					
 		self.canvas.scale("all", 0,0, self.sc.get(), self.sc.get())
-		self.canvas.config(scrollregion=(q2))
+		self.canvas.config(scrollregion=tuple(v * self.sc.get() for v in q2))
 		
 	def export_png(self):
 		files = [#('All Files', '*.*'), 
