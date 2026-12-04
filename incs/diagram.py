@@ -685,11 +685,13 @@ class diagram():
 	def exportPng(self, ancs = [], **kwargs):
 		
 		dr_list, self.bounds = self.buildCore(local = kwargs['local'])
-		print(dr_list, self.bounds)
+		#print(dr_list, self.bounds)
 		
 		olines = {}
 		a = self.buildWaypointLists()
-		print(self.bounds)
+		
+		#print(self.bounds)
+		
 		#for i,j in self.wp.items():
 		#	l = j['loc']
 		#	if (l[0] < self.bounds[0]):
@@ -709,10 +711,19 @@ class diagram():
 			
 		f = ImageFont.load_default_imagefont()
 		dr = ImageDraw.Draw(im)
-		for i in self.listDevices():
-			if (i in self.locs):
-				aa = self.objMk(dr, self.getDevice(i), self.locs[i], offset = (-self.bounds[0], -self.bounds[1]))
-			self.getDevice(i).drwConnPos = aa
+
+		for i in dr_list:
+			if (i['type'] in ["rectangle"]):
+				dr.rectangle((i['coords'][0]-self.bounds[0], i['coords'][1]-self.bounds[1], i['coords'][2]-self.bounds[0], i['coords'][3]-self.bounds[1]), outline=i['colour_outer'])
+			elif (i['type'] in ["text"]):
+				dr.text((i['coords'][0]-self.bounds[0], i['coords'][1]-self.bounds[1]), text=i['text'], font=f, fill=i['colour'])	# No angle or anchoring
+			else:
+				print(i)
+
+		#for i in self.listDevices():
+			#if (i in self.locs):
+				#aa = self.objMk(dr, self.getDevice(i), self.locs[i], offset = (-self.bounds[0], -self.bounds[1]))
+		#		self.getDevice(i).drwConnPos = aa
 	
 		d = self
 		for k,i in self.conns.items():
