@@ -86,10 +86,10 @@ class highlighting():
 			
 			ls.append({
 				"type": "line",
-				"coords": [*st, *drw[i]],
+				"coords": [*st, *drw[i], *fn],
 				"width": w,
 				"colour": (255, 128, 0),
-				"tags": ["_highlight", i]
+				"tags": ["_highlight", i, "!raise"]
 			})
 			#a = kwargs["canvas"].create_line(st, drw[i], fn, fill="chocolate1",width=w)
 	

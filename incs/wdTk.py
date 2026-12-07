@@ -711,7 +711,10 @@ class wdTk(wdTkCore):
 			if (obj is not None):
 				if ("tags" in j):
 					for k in j['tags']:
-						self.canvas.addtag_withtag(k, obj)
+						if (k in ["!raise"]):
+							self.canvas.tag_raise(obj)
+						else:
+							self.canvas.addtag_withtag(k, obj)
 					
 		self.canvas.scale("all", 0,0, self.sc.get(), self.sc.get())
 		self.canvas.config(scrollregion=tuple(v * self.sc.get() for v in q2))
