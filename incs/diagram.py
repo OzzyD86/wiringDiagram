@@ -458,16 +458,17 @@ class diagram():
 						"colour_inner": None,
 						"tags": ["_conn", "c:"+p.machName+"."+fc],
 					})
-					ob_list.append({
-						"type": "text",
-						"coords": (lf+to[0],tp+to[1]),
-						"text": fc,
-						"colour" : tc,
-						"angle" : ro,
-						"font": i18n["font_small"],
-						"anchor": an,
-						"tags": ["_conn", "c:"+p.machName+"."+fc],
-					})
+					if (connector_names):
+						ob_list.append({
+							"type": "text",
+							"coords": (lf+to[0],tp+to[1]),
+							"text": fc,
+							"colour" : tc,
+							"angle" : ro,
+							"font": i18n["font_small"],
+							"anchor": an,
+							"tags": ["_conn", "c:"+p.machName+"."+fc],
+						})
 				ct += 1
 				outmap[fc] = (lf,tp)
 
