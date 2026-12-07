@@ -460,7 +460,8 @@ class wdTk(wdTkCore):
 		delete.add_command(label="Waypoint", command= self.waypointDelWin)
 		delete.add_command(label="Waypoint Connector", command=self.routeDelWin)
 	
-		self.waypointing = Tk.BooleanVar(value=True)
+		self.waypointing = Tk.BooleanVar(value = True)
+		#self.waypointing.set(True)
 		#self.waypointing.set(True)
 		self.waypointing.trace('w', self.set_export_vars)
 		self.wp_labels = Tk.BooleanVar(value=False)
@@ -507,6 +508,7 @@ class wdTk(wdTkCore):
 	
 	def set_export_vars(self, *args, **kwargs):
 		self.core.dia.waypointing = self.waypointing
+		print(self.waypointing.get())
 		self.core.dia.wp_labelling = self.wp_labels
 		self.core.dia.conn_labelling = self.conn_labelling
 		self.redraw()
@@ -563,7 +565,7 @@ class wdTk(wdTkCore):
 				o[i] = j["pos"]
 			self.core.dia.connector_context = o
 		
-
+			self.set_export_vars()
 			self.redraw()
 			self._open_file = a
 			self.core.struct.clear_changed()
@@ -572,7 +574,7 @@ class wdTk(wdTkCore):
 
 			self.updateWindowTitle()
 		
-	def getKeys(self):			# What keys does this get?
+	def getKeys(self): # What keys does this get?
 		KEYS = []
 		VALUES = []
 		#self.core.dia = d # WTF 

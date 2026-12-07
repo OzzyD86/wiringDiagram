@@ -175,6 +175,7 @@ class wdTkUnification(incs.wdTk.wdTk):
 				o[i] = j["pos"]
 				
 			self.core.dia.connector_context = o
+			self.set_export_vars()
 			self.redraw()
 			self.updateWindowTitle()
 			self.core.struct.clear_changed()
