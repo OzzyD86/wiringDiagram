@@ -62,6 +62,42 @@ class highlighting():
 					else:
 						kwargs["canvas"].itemconfig(i, fill="black")
 		pass'''
+
+	def cDraw(self, *args, **kwargs):
+		global _int
+		w = 4
+		ls = []
+		ls.append({"type": "clear",
+			"nature": "_highlight"
+		})
+
+		drw = {}
+		for i in _int:
+			drw[i] = []
+			if (i in main.core.dia.cwps.keys()):
+				for j in main.core.dia.cwps[i]:
+					drw[i].append(main.core.dia.wp[j["wpid"]]["loc"])
+
+		d = main.core.dia
+		for i in _int:
+			q = d.conns[i]
+			st = d.getDevice(q[0][0]).drwConnPos[q[0][1]]
+			fn =  d.getDevice(q[1][0]).drwConnPos[q[1][1]]
+			
+			ls.append({
+				"type": "line",
+				"coords": [*st, *drw[i]],
+				"width": w,
+				"colour": (255, 128, 0),
+				"tags": ["_highlight", i]
+			})
+			#a = kwargs["canvas"].create_line(st, drw[i], fn, fill="chocolate1",width=w)
+	
+			#kwargs["canvas"].addtag_withtag("_highlight", a)
+			#kwargs["canvas"].addtag_withtag(i, a)
+
+		return ls
+		
 		
 	def owc(self, menu, **kwargs):
 		global _int
@@ -109,6 +145,7 @@ MANIFEST = {
 		"onAnyClick" : [hl.oac],
 		"onWireClick": [hl.owc],
 		"onBridgeClick" : [hl.obc],
-		"onCanvasRedraw" : [hl.draw]
+		#"onCanvasRedraw" : [hl.draw],
+		"onCoreRedraw": [hl.cDraw]
 	}
 }
