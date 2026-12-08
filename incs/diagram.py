@@ -712,19 +712,6 @@ class diagram():
 			
 		f = ImageFont.load_default_imagefont()
 		dr = ImageDraw.Draw(im)
-
-		for i in dr_list:
-			if (i['type'] in ["rectangle"]):
-				dr.rectangle((i['coords'][0]-self.bounds[0], i['coords'][1]-self.bounds[1], i['coords'][2]-self.bounds[0], i['coords'][3]-self.bounds[1]), outline=i['colour_outer'])
-			elif (i['type'] in ["text"]):
-				dr.text((i['coords'][0]-self.bounds[0], i['coords'][1]-self.bounds[1]), text=i['text'], font=f, fill=i['colour'])	# No angle or anchoring
-			else:
-				print(i)
-
-		#for i in self.listDevices():
-			#if (i in self.locs):
-				#aa = self.objMk(dr, self.getDevice(i), self.locs[i], offset = (-self.bounds[0], -self.bounds[1]))
-		#		self.getDevice(i).drwConnPos = aa
 	
 		d = self
 		for k,i in self.conns.items():
@@ -763,8 +750,9 @@ class diagram():
 				if (self.waypointing.get()):
 					if (len(cs) > 1):
 						#print(cs)
-						dr.line((st[0]-self.bounds[0], st[1]-self.bounds[1],n[0]-self.bounds[0],n[1]-self.bounds[1]), fill=(0,0,0))
-						dr.line((n[-2]-self.bounds[0], n[-1]-self.bounds[1] ,fn[0]-self.bounds[0], fn[1]-self.bounds[1]), fill=(0,0,0))
+
+						#dr.line((st[0]-self.bounds[0], st[1]-self.bounds[1],n[0]-self.bounds[0],n[1]-self.bounds[1]), fill=(0,0,0))
+						#dr.line((n[-2]-self.bounds[0], n[-1]-self.bounds[1] ,fn[0]-self.bounds[0], fn[1]-self.bounds[1]), fill=(0,0,0))
 	
 						for m in range(len(cs)-1):
 							q = (cs[m], cs[m+1])
@@ -794,5 +782,26 @@ class diagram():
 		if (self.wp_labelling.get()):
 			for i,j in self.wp.items():
 				dr.text((j["loc"][0]-self.bounds[0],j["loc"][1]+self.bounds[1]), j["name"],font=f,fill=(0,0,0), anchor="mm")
+
+		for i in dr_list:
+			if (i['type'] in ["rectangle"]):
+				dr.rectangle((i['coords'][0]-self.bounds[0], i['coords'][1]-self.bounds[1], i['coords'][2]-self.bounds[0], i['coords'][3]-self.bounds[1]), outline=i['colour_outer'])
+			elif (i['type'] in ["text"]):
+				dr.text((i['coords'][0]-self.bounds[0], i['coords'][1]-self.bounds[1]), text=i['text'], font=f, fill=i['colour'])	# No angle or anchoring
+			elif(i['type'] in ["line"]):
+				j = []
+				for k in i['coords']:
+					print(type(k), k)
+					if (type(k) is tuple):
+						for l in k:
+							j.append(l)
+					else:
+						j.append(k)
+						
+				print(i['coords'], j)
+				dr.line((j[0]-self.bounds[0], j[1]-self.bounds[1], j[2]-self.bounds[0], j[3]-self.bounds[1]), fill=i['colour'], width=i['width'])
+			
+			else:
+				print(i)
 
 		return im
