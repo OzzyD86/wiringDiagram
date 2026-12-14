@@ -378,6 +378,8 @@ class diagram():
 		for fa, fb in poss.items():
 			an = Tk.E#CENTER
 			tt = (0,0)
+			to = (0,0)
+			os = (0,0)
 			ln = len(fb)
 			ct = 0
 			if (fa in ["left", "top"]):
@@ -386,6 +388,7 @@ class diagram():
 					to = (-5,0)
 				else:
 					an = Tk.S
+					to = (0,-5)
 				os = (- (dms[2]/2)-2.5, - (dms[3]/2)-2.5)
 			elif (fa in ["right"]):
 				an = Tk.W
@@ -393,6 +396,7 @@ class diagram():
 				os = ((dms[2]/2)+2.5, - (dms[3]/2))
 			elif (fa in ["bottom"]):
 				an = Tk.N
+				to = (0,5)
 				os = (-(dms[2]/2), (dms[3]/2)+2.5)
 			else:
 				os = (0,0)
