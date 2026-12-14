@@ -264,21 +264,21 @@ class test():
 			#	raise Exception(i]
 			
 	def pec(**kwargs):
-			r = main.core.dia.dev[kwargs["mhName"]].connectors[kwargs["outcName"]]
-			if (kwargs["force_side"] == "none"):
-				if ("force_side" in r):
-					del r["force_side"]
-					del r["force_pos"]
-					main.core.struct.cur.execute("delete from `ic_force_data` where device = ? and conn = ?",
-						(kwargs["mhName"], kwargs["outcName"]))
-			else:
-				r["force_side"] = kwargs["force_side"]
-				r["force_pos"] = int(kwargs["force_pos"])
-				main.core.struct.cur.execute("replace into `ic_force_data` (device, conn, side, loc) values (?,?,?,?)",
-					(kwargs["mhName"], kwargs["outcName"], kwargs["force_side"], kwargs["force_pos"]))
-			
-			main.redraw()	
-			return True
+		r = main.core.dia.dev[kwargs["mhName"]].connectors[kwargs["outcName"]]
+		if (kwargs["force_side"] == "none"):
+			if ("force_side" in r):
+				del r["force_side"]
+				del r["force_pos"]
+				main.core.struct.cur.execute("delete from `ic_force_data` where device = ? and conn = ?",
+					(kwargs["mhName"], kwargs["outcName"]))
+		else:
+			r["force_side"] = kwargs["force_side"]
+			r["force_pos"] = int(kwargs["force_pos"])
+			main.core.struct.cur.execute("replace into `ic_force_data` (device, conn, side, loc) values (?,?,?,?)",
+				(kwargs["mhName"], kwargs["outcName"], kwargs["force_side"], kwargs["force_pos"]))
+		
+		main.redraw()	
+		return True
 			
 	def devDupComplete(**kwargs):
 		print(kwargs)
@@ -290,7 +290,8 @@ class test():
 					if (k in r[i]):
 						s[i][k] = r[i][k]
 
-				main.core.struct.cur.execute("insert into `ic_force_data` (`device`,`conn`,`side`,`loc`) VALUES (?,?,?,?)", (kwargs['mName'],i, s[i]["force_side"], s[i]["force_pos"]))
+				if ("force_side" in s[i]):
+					main.core.struct.cur.execute("insert into `ic_force_data` (`device`,`conn`,`side`,`loc`) VALUES (?,?,?,?)", (kwargs['mName'],i, s[i]["force_side"], s[i]["force_pos"]))
 
 		main.redraw()
 
