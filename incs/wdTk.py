@@ -18,6 +18,36 @@ class wdTk(wdTkCore):
 
 	def click_call(self, event):
 		pass
+
+	def pick_items(self, x, y, r=5):
+		# Closest item of each kind near (x, y), as {kind: item}.
+		# Kinds in priority order; distance is to the item's
+		# bounding-box centre, so a long wire's "closest" is
+		# approximate. r is in canvas units (screen pixels).
+		priority = ["_conn", "_wp", "_dev", "_wire", "_group"]
+		found = {}
+		for item in self.canvas.find_overlapping(x-r, y-r, x+r, y+r):
+			tags = self.canvas.gettags(item)
+			kind = next((t for t in priority if t in tags), None)
+			if kind is None:
+				continue
+			bb = self.canvas.bbox(item)
+			if bb is None:
+				continue
+			cx, cy = (bb[0]+bb[2])/2, (bb[1]+bb[3])/2
+			dist = (cx-x)**2 + (cy-y)**2
+			if kind not in found or dist < found[kind][0]:
+				found[kind] = (dist, item)
+		return {kind: item for kind, (dist, item) in found.items()}
+
+	def pick_item(self, x, y, r=5):
+		# Highest-priority kind present near (x, y), else the
+		# old behaviour: whatever is closest.
+		found = self.pick_items(x, y, r)
+		for kind in ["_conn", "_wp", "_dev", "_wire", "_group"]:
+			if kind in found:
+				return found[kind]
+		return self.canvas.find_closest(x, y)
 	
 	def gpw(self, wp1, wp2):	# What does this do?
 		cd = {}
@@ -49,7 +79,7 @@ class wdTk(wdTkCore):
 				x1 = self.canvas.canvasx(self.b1_pressed.x)
 				y1 = self.canvas.canvasy(self.b1_pressed.y)
 				self.move = {
-					"old_event" : self.canvas.find_closest(x1,y1),
+					"old_event" : self.pick_item(x1,y1),
 				}
 					
 				c = self.canvas.coords(self.move["old_event"])
@@ -167,7 +197,13 @@ class wdTk(wdTkCore):
 		name = None
 		wid = None
 		wwis = None
-		for i in self.canvas.gettags(self.canvas.find_closest(down.x,down.y)):
+		# Identify once at the press point and once at the release
+		# point, and reuse the tags everywhere below, so the menu,
+		# the drop targets and the plugins all agree on what was
+		# pressed and what it was dropped on.
+		press_tags = self.canvas.gettags(self.pick_item(down.x, down.y))
+		release_tags = self.canvas.gettags(self.pick_item(up.x, up.y))
+		for i in press_tags:
 			tags.append(i)
 			if (self.conf.dev.get() in ["1", True]):
 				d.add_command("technical", label=i)
@@ -186,9 +222,9 @@ class wdTk(wdTkCore):
 		
 		if ("_conn" in tags):
 			d.add_command(label="Edit plug", command= lambda : self.connEditWin(mhName=conn[0], outcName = conn[1])) # Will this work?
-			if ("_conn" in self.canvas.gettags(self.canvas.find_closest(up.x, up.y))):
+			if ("_conn" in release_tags):
 				if (not click):
-					for i in self.canvas.gettags(self.canvas.find_closest(up.x, up.y)):
+					for i in release_tags:
 						if (i.split(":")[0] == "c"):
 							conn2 = i.split(":")[1].split(".")
 				
@@ -198,7 +234,7 @@ class wdTk(wdTkCore):
 			if (not click):
 				d.add_command(label="Move device here", command= lambda : self.contextDevMove(name,int(up.x/self.sc.get()),int(up.y/self.sc.get())))
 				d.add_command(label="Duplicate device here...", command= lambda : self.dupDevAddWin(dName=name, top=int(up.y/self.sc.get()), left=int(up.x/self.sc.get())))
-				p = self.canvas.gettags(self.canvas.find_closest(up.x, up.y))
+				p = release_tags
 				if ("_dev" in p):
 					iName = None
 					for i in p:
@@ -243,7 +279,7 @@ class wdTk(wdTkCore):
 					for i,j in e.items():
 						wire_list.append(i)
 	
-			p = self.canvas.gettags(self.canvas.find_closest(up.x, up.y))
+			p = release_tags
 			if ("_wp" in p):
 				pt = None
 				br = None
@@ -278,7 +314,7 @@ class wdTk(wdTkCore):
 			d.add_command(label="Create Waypoint here", command= lambda event=event: self.waypointAddWin(up))
 		
 		_pass = {}
-		_pass["canTags"] = self.canvas.gettags(self.canvas.find_closest(down.x,down.y))
+		_pass["canTags"] = press_tags
 		
 		if (click):
 			pd = "Click"
