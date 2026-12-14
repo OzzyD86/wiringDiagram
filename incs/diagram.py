@@ -779,9 +779,9 @@ class diagram():
 		#			self.wp[m[1]]["loc"][0]-self.bounds[0],
 		#			self.wp[m[1]]["loc"][1]-self.bounds[1]), width=n, fill=(0,0,0))
 		
-		if (self.wp_labelling.get()):
-			for i,j in self.wp.items():
-				dr.text((j["loc"][0]-self.bounds[0],j["loc"][1]+self.bounds[1]), j["name"],font=f,fill=(0,0,0), anchor="mm")
+		#if (self.wp_labelling.get()):
+		#	for i,j in self.wp.items():
+		#		dr.text((j["loc"][0]-self.bounds[0],j["loc"][1]+self.bounds[1]), j["name"],font=f,fill=(0,0,0), anchor="mm")
 
 		for i in dr_list:
 			if (i['type'] in ["rectangle"]):
