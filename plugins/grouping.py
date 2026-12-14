@@ -68,11 +68,18 @@ def devGroupComplete(**kwargs):
 def moveGroupId(gid, alter):
 	#for i in main.core.dia.listDevices():
 	for i in main.core.struct.cur.execute("select `name` from `group_residents` where `type` = 'device' and group_id = ?", (gid,)).fetchall():
-		p = main.core.dia.locs[i[0]]
-		main.core.updateDevice(i[0],
-			(p[0] - (alter[0]/main.sc.get()), p[1] - (alter[1]/main.sc.get()), p[2], p[3])
-		)
-	
+		
+		if (i[0] in main.core.dia.locs):
+			p = main.core.dia.locs[i[0]]
+			
+			main.core.updateDevice(i[0],
+				(p[0] - (alter[0]/main.sc.get()), p[1] - (alter[1]/main.sc.get()), p[2], p[3])
+			)
+		else:
+			a = askquestion("Delete device", "Device " + str(i[0]) + " referenced in move but does not exist. Remove from group?")
+			if (a == "yes"):
+				groupRemComplete(device = i[0])
+			
 	errwp = []
 	for i in main.core.struct.cur.execute("select `name` from `group_residents` where `type` = 'waypoint' and group_id = ?", (gid,)).fetchall():
 		if (int(i[0]) in main.core.dia.wp):
